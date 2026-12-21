@@ -12,18 +12,11 @@ android {
         applicationId = "com.carm.camara"
         minSdk = 29
         targetSdk = 34
-        versionCode = 4
-        versionName = "0.3.1"
+        versionCode = 1
+        versionName = "0.1"
     }
 
     buildTypes {
-        // La APK que se descarga de Actions (debug) sale ya optimizada para abrir rápido.
-        // Versión de diagnóstico: sin reducción de código para descartar fallos por la optimización.
-        debug {
-            isMinifyEnabled = false
-            isShrinkResources = false
-            isDebuggable = false
-        }
         release {
             isMinifyEnabled = false
         }
@@ -55,7 +48,4 @@ dependencies {
     implementation("androidx.camera:camera-camera2:$cameraX")
     implementation("androidx.camera:camera-lifecycle:$cameraX")
     implementation("androidx.camera:camera-view:$cameraX")
-
-    implementation("com.google.mlkit:image-labeling:17.0.9")
-    implementation("com.google.mlkit:object-detection:17.0.2")
 }
