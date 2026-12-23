@@ -1,0 +1,70 @@
+
+name: CARM APK Builder
+
+on:
+  push:
+    paths:
+      - "carm*.zip"
+      - ".github/workflows/carm-apk-builder.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Detectar última versión
+        id: version
+        shell: bash
+        run: |
+          FILE=$(find . -maxdepth 1 -type f \
+            -name 'carm*.zip' \
+            | sort -V | tail -n 1)
+
+          if [ -z "$FILE" ]; then
+            echo "No se encontró ningún ZIP de CARM"
+            exit 1
+          fi
+
+          echo "Archivo seleccionado: $FILE"
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Extraer proyecto
+        run: |
+          mkdir -p build-source
+          unzip -q "${{ steps.version.outputs.file }}" -d build-source
+
+      - name: Compilar APK
+        working-directory: build-source
+        run: gradle --no-daemon assembleDebug
+
+      - name: Preparar ZIP descargable
+        run: |
+          mkdir -p dist
+          cp build-source/app/build/outputs/apk/debug/app-debug.apk dist/CARM.apk
+          cd dist
+          zip CARM-APK.zip CARM.apk
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CARM-APK
+          path: dist/CARM-APK.zip
+          retention-days: 30
